@@ -146,6 +146,9 @@ class Score:
         self.img = self.fonto.render(f"Score: {self.value}", 0, (0,0,255))
         screen.blit(self.img,self.rct)
 
+class explosion:
+    
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
