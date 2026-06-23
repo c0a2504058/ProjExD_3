@@ -136,7 +136,7 @@ class Bomb:
 
 class Score:
     def __init__(self):
-        self.fonto = pg.font.Font(None, 30)
+        self.fonto = pg.font.Font(None, 50)
         self.value = 0
         self.img = self.fonto.render(f"Score:", 0, (0,0,255))
         self.rct = self.img.get_rect() 
@@ -154,7 +154,8 @@ def main():
     bomb = Bomb((255, 0, 0), 10)
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     score = Score()
-    beam = None  # ゲーム初期化時にはビームは存在しない
+    multibeam = []
+    beam = None 
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -162,8 +163,8 @@ def main():
             if event.type == pg.QUIT:
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
-             # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)            
+                beam = Beam(bird)
+                multibeam.append(Beam(bird))            
         screen.blit(bg_img, [0, 0])
         
         if bomb is not None:
@@ -176,17 +177,25 @@ def main():
                 pg.display.update()  
                 time.sleep(1)                    
                 return
-            
-        for i, bomb in enumerate(bombs):
-            if beam is not None:
+
+        for j, beam in enumerate(multibeam):
+            if beam is None:
+                continue
+            for i, bomb in enumerate(bombs):
+                if bomb is None:
+                    continue
                 if beam.rct.colliderect(bomb.rct):
+                    multibeam[j] = None
+                    bombs[i] = None
                     bird.change_img(6,screen)
                     score.value += 1 
                     pg.display.update()
                     beam = None
-                    bomb = None
-                    bombs[i] = None
+                    bomb = None                        
+                    break 
+
         bombs = [bomb for bomb in bombs if bomb is not None]
+        multibeam = [b for b in multibeam if b is not None]
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
@@ -194,11 +203,13 @@ def main():
             beam.update(screen)  
         for bomb in bombs: 
             bomb.update(screen)
-        score.update(screen)
+        for beam in multibeam:
+            if beam is not None:
+                beam.update(screen)
+        score.update(screen) 
         pg.display.update()
         tmr += 1
         clock.tick(50)
-
 
 if __name__ == "__main__":
     pg.init()
